@@ -1,0 +1,55 @@
+{
+    "target": "historical_sales_quantity",
+    "split_method": "Chronological 60/20/20 date-based split",
+    "training_rows": 3240,
+    "validation_rows": 1080,
+    "final_training_rows": 4320,
+    "testing_rows": 1080,
+    "training_start": "2025-01-01",
+    "training_end": "2025-02-23",
+    "validation_start": "2025-02-24",
+    "validation_end": "2025-03-13",
+    "testing_start": "2025-03-14",
+    "testing_end": "2025-03-31",
+    "validation_model_comparison": [
+        {
+            "model": "Linear Regression",
+            "MAE": 33.63093856264881,
+            "RMSE": 53.28343312253385,
+            "R2": 0.6131440099427852
+        },
+        {
+            "model": "Random Forest",
+            "MAE": 46.12860387876203,
+            "RMSE": 61.362549784000336,
+            "R2": 0.4869357878759697
+        }
+    ],
+    "selected_model": "Linear Regression",
+    "final_test_comparison": [
+        {
+            "model": "Baseline",
+            "MAE": 64.38633830589849,
+            "RMSE": 79.5345908586131,
+            "R2": -0.03581993757746438
+        },
+        {
+            "model": "Linear Regression",
+            "MAE": 31.836077886052077,
+            "RMSE": 49.79719752657407,
+            "R2": 0.5939477062251629
+        }
+    ],
+    "final_test_metrics": {
+        "MAE": 31.836077886052077,
+        "RMSE": 49.79719752657407,
+        "R2": 0.5939477062251629
+    },
+    "limitations": [
+        "The dataset source is not independently verified.",
+        "Predictive performance does not establish causal price elasticity.",
+        "Only one final chronological test period is used.",
+        "Inventory was excluded because its measurement timing is undocumented.",
+        "Model selection uses validation data; final test data is not used for model selection."
+    ]
+}

@@ -1,0 +1,255 @@
+{
+    "rows_analyzed": 5400,
+    "unique_products": 60,
+    "unique_categories": 6,
+    "date_start": "2025-01-01",
+    "date_end": "2025-03-31",
+    "price_sales_correlation": -0.04222080103513251,
+    "promotion_group_average_sales": {
+        "0": 130.2688219663419,
+        "1": 233.0712669683258
+    },
+    "category_performance": [
+        {
+            "product_category": "Beauty",
+            "total_revenue": 2325662.12,
+            "total_units": 58251.0,
+            "average_price": 42.65875,
+            "average_rating": 3.5785714285714287,
+            "product_count": 5
+        },
+        {
+            "product_category": "Books",
+            "total_revenue": 3459543.55,
+            "total_units": 168866.0,
+            "average_price": 22.631552315608918,
+            "average_rating": 4.047879310344827,
+            "product_count": 13
+        },
+        {
+            "product_category": "Clothing",
+            "total_revenue": 9517102.71,
+            "total_units": 140412.0,
+            "average_price": 66.1417094972067,
+            "average_rating": 3.9675928008998875,
+            "product_count": 10
+        },
+        {
+            "product_category": "Electronics",
+            "total_revenue": 64465508.87,
+            "total_units": 173983.0,
+            "average_price": 391.9615176908752,
+            "average_rating": 3.9934936211972523,
+            "product_count": 12
+        },
+        {
+            "product_category": "Home & Kitchen",
+            "total_revenue": 20410508.31,
+            "total_units": 152960.0,
+            "average_price": 165.0585354477612,
+            "average_rating": 3.8497757009345794,
+            "product_count": 12
+        },
+        {
+            "product_category": "Sports",
+            "total_revenue": 8731755.77,
+            "total_units": 98366.0,
+            "average_price": 83.661125,
+            "average_rating": 3.9239609483960947,
+            "product_count": 8
+        }
+    ],
+    "price_group_analysis": [
+        {
+            "average_price": 10.070018552875695,
+            "average_demand": 161.74768089053802,
+            "records": 539
+        },
+        {
+            "average_price": 21.727973977695168,
+            "average_demand": 152.59293680297398,
+            "records": 538
+        },
+        {
+            "average_price": 28.26410780669145,
+            "average_demand": 116.0185873605948,
+            "records": 538
+        },
+        {
+            "average_price": 36.28294990723562,
+            "average_demand": 131.67532467532467,
+            "records": 539
+        },
+        {
+            "average_price": 54.56085501858736,
+            "average_demand": 166.4442379182156,
+            "records": 538
+        },
+        {
+            "average_price": 92.46291821561339,
+            "average_demand": 169.3085501858736,
+            "records": 538
+        },
+        {
+            "average_price": 130.53881261595546,
+            "average_demand": 150.4230055658627,
+            "records": 539
+        },
+        {
+            "average_price": 212.19842300556587,
+            "average_demand": 124.02597402597402,
+            "records": 539
+        },
+        {
+            "average_price": 301.45951582867787,
+            "average_demand": 157.53445065176908,
+            "records": 537
+        },
+        {
+            "average_price": 533.4146382189239,
+            "average_demand": 141.6883116883117,
+            "records": 539
+        }
+    ],
+    "top_10_products": [
+        {
+            "product_id": "P0026",
+            "total_revenue": 8579443.66,
+            "total_units": 18818.0
+        },
+        {
+            "product_id": "P0032",
+            "total_revenue": 8497104.41,
+            "total_units": 22156.0
+        },
+        {
+            "product_id": "P0050",
+            "total_revenue": 8275601.16,
+            "total_units": 21260.0
+        },
+        {
+            "product_id": "P0015",
+            "total_revenue": 7587601.76,
+            "total_units": 16062.0
+        },
+        {
+            "product_id": "P0001",
+            "total_revenue": 6203283.7700000005,
+            "total_units": 17660.0
+        },
+        {
+            "product_id": "P0010",
+            "total_revenue": 6184491.07,
+            "total_units": 9780.0
+        },
+        {
+            "product_id": "P0045",
+            "total_revenue": 5686507.31,
+            "total_units": 22141.0
+        },
+        {
+            "product_id": "P0025",
+            "total_revenue": 5442433.06,
+            "total_units": 8148.0
+        },
+        {
+            "product_id": "P0002",
+            "total_revenue": 4194583.8,
+            "total_units": 18789.0
+        },
+        {
+            "product_id": "P0008",
+            "total_revenue": 3299819.9,
+            "total_units": 12337.0
+        }
+    ],
+    "correlation_matrix": {
+        "current_price": {
+            "current_price": 1.0,
+            "competitor_price": 0.9889171587894214,
+            "historical_sales_quantity": -0.04222080103513251,
+            "discount_percentage": -0.08403850551601191,
+            "inventory_level": -0.009797542550242061,
+            "product_rating": -0.051555614432618246,
+            "promotion_flag": -0.06731939272404834,
+            "revenue": 0.7430655992589358
+        },
+        "competitor_price": {
+            "current_price": 0.9889171587894214,
+            "competitor_price": 1.0,
+            "historical_sales_quantity": -0.011569385014905929,
+            "discount_percentage": -0.006276778589040308,
+            "inventory_level": -0.009370617830707995,
+            "product_rating": -0.05216693133163946,
+            "promotion_flag": 0.0006982365758613809,
+            "revenue": 0.7590207190277233
+        },
+        "historical_sales_quantity": {
+            "current_price": -0.04222080103513251,
+            "competitor_price": -0.011569385014905929,
+            "historical_sales_quantity": 1.0,
+            "discount_percentage": 0.40436276197788124,
+            "inventory_level": 0.3694538562108336,
+            "product_rating": 0.06658654230188807,
+            "promotion_flag": 0.4209350714805267,
+            "revenue": 0.4355500989539452
+        },
+        "discount_percentage": {
+            "current_price": -0.08403850551601191,
+            "competitor_price": -0.006276778589040308,
+            "historical_sales_quantity": 0.40436276197788124,
+            "discount_percentage": 1.0,
+            "inventory_level": -0.006172709700612903,
+            "product_rating": 0.0003479130154012846,
+            "promotion_flag": 0.8808250539108722,
+            "revenue": 0.07129119191488265
+        },
+        "inventory_level": {
+            "current_price": -0.009797542550242061,
+            "competitor_price": -0.009370617830707995,
+            "historical_sales_quantity": 0.3694538562108336,
+            "discount_percentage": -0.006172709700612903,
+            "inventory_level": 1.0,
+            "product_rating": -0.0006699103040306793,
+            "promotion_flag": -0.005747656077384168,
+            "revenue": 0.16023588023681534
+        },
+        "product_rating": {
+            "current_price": -0.051555614432618246,
+            "competitor_price": -0.05216693133163946,
+            "historical_sales_quantity": 0.06658654230188807,
+            "discount_percentage": 0.0003479130154012846,
+            "inventory_level": -0.0006699103040306793,
+            "product_rating": 1.0,
+            "promotion_flag": -0.004747047819579134,
+            "revenue": 0.08745950350411451
+        },
+        "promotion_flag": {
+            "current_price": -0.06731939272404834,
+            "competitor_price": 0.0006982365758613809,
+            "historical_sales_quantity": 0.4209350714805267,
+            "discount_percentage": 0.8808250539108722,
+            "inventory_level": -0.005747656077384168,
+            "product_rating": -0.004747047819579134,
+            "promotion_flag": 1.0,
+            "revenue": 0.10352526097653392
+        },
+        "revenue": {
+            "current_price": 0.7430655992589358,
+            "competitor_price": 0.7590207190277233,
+            "historical_sales_quantity": 0.4355500989539452,
+            "discount_percentage": 0.07129119191488265,
+            "inventory_level": 0.16023588023681534,
+            "product_rating": 0.08745950350411451,
+            "promotion_flag": 0.10352526097653392,
+            "revenue": 1.0
+        }
+    },
+    "interpretation_limitations": [
+        "Correlation does not establish causation.",
+        "Price groups show observational demand patterns, not causal elasticity.",
+        "Promotion group differences are not adjusted for seasonality or category.",
+        "This analysis does not prove that changing price causes demand to change."
+    ],
+    "figures_generated": 10
+}

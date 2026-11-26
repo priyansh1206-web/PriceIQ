@@ -1,193 +1,468 @@
-"""
-eda_visualization.py
----------------------
-Stage: Exploratory Data Analysis (EDA)
 
-Generates the visualizations required by the project spec (section 12.6):
-  - Historical price vs sales quantity scatter plot
-  - Demand trend over time
-  - Revenue trend over time
-  - Competitor price comparison
-  - Price elasticity curve (per category)
-  - Product category-wise pricing performance dashboard (summary grid)
-
-All figures are saved to reports/figures/. A short text summary of key
-insights is printed to the console and saved to reports/eda_summary.txt.
-"""
+from pathlib import Path
+import json
+import warnings
 
 import numpy as np
 import pandas as pd
 import matplotlib
+
 matplotlib.use("Agg")
+
 import matplotlib.pyplot as plt
 import seaborn as sns
-from pathlib import Path
-
-sns.set_theme(style="whitegrid")
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_PATH = ROOT / "data" / "processed" / "cleaned_pricing_data.csv"
-FIG_DIR = ROOT / "reports" / "figures"
-FIG_DIR.mkdir(parents=True, exist_ok=True)
+
+DATA_PATH = ROOT / "data" / "processed" / "cleaned_pricing_data_v2.csv"
+FIG_DIR = ROOT / "reports" / "figures" / "v2"
+REPORT_DIR = ROOT / "reports"
+
+sns.set_theme(style="whitegrid", palette="deep")
+
+REQUIRED_COLUMNS = [
+    "date",
+    "product_id",
+    "product_category",
+    "current_price",
+    "competitor_price",
+    "historical_sales_quantity",
+    "discount_percentage",
+    "inventory_level",
+    "product_rating",
+    "promotion_flag",
+    "revenue",
+]
 
 
-def load_data() -> pd.DataFrame:
+def load_data():
+    if not DATA_PATH.exists():
+        raise FileNotFoundError(
+            "Cleaned v2 dataset not found. Run preprocessing.py first."
+        )
+
     df = pd.read_csv(DATA_PATH, parse_dates=["date"])
+
+    missing = [c for c in REQUIRED_COLUMNS if c not in df.columns]
+    if missing:
+        raise ValueError(f"Missing required columns: {missing}")
+
     return df
 
 
-def plot_price_vs_sales(df: pd.DataFrame) -> None:
-    plt.figure(figsize=(8, 6))
-    sample = df.sample(min(2000, len(df)), random_state=1)
-    sns.scatterplot(
-        data=sample, x="current_price", y="historical_sales_quantity",
-        hue="product_category", alpha=0.6, s=25
+def save_plot(filename):
+    plt.tight_layout()
+    plt.savefig(FIG_DIR / filename, dpi=160, bbox_inches="tight")
+    plt.close()
+
+
+def prepare_data(df):
+    data = df.copy()
+
+    numeric = [
+        "current_price",
+        "competitor_price",
+        "historical_sales_quantity",
+        "discount_percentage",
+        "inventory_level",
+        "product_rating",
+        "promotion_flag",
+        "revenue",
+    ]
+
+    for col in numeric:
+        data[col] = pd.to_numeric(data[col], errors="coerce")
+
+    return data
+
+
+# 1. Price vs demand
+def plot_price_vs_sales(df):
+    data = df.dropna(
+        subset=["current_price", "historical_sales_quantity",
+                "product_category"]
     )
-    plt.title("Historical Price vs Sales Quantity")
-    plt.xlabel("Current Price ($)")
-    plt.ylabel("Sales Quantity (units)")
-    plt.legend(bbox_to_anchor=(1.02, 1), loc="upper left", fontsize=8)
-    plt.tight_layout()
-    plt.savefig(FIG_DIR / "01_price_vs_sales_scatter.png", dpi=130)
-    plt.close()
+
+    data = data[
+        (data["current_price"] > 0)
+        & (data["historical_sales_quantity"] >= 0)
+    ]
+
+    sample = data.sample(min(2000, len(data)), random_state=42)
+
+    plt.figure(figsize=(10, 6))
+
+    sns.scatterplot(
+        data=sample,
+        x="current_price",
+        y="historical_sales_quantity",
+        hue="product_category",
+        alpha=0.65,
+        s=35,
+    )
+
+    plt.title("Product Price vs Historical Sales")
+    plt.xlabel("Current Price")
+    plt.ylabel("Historical Units Sold")
+
+    save_plot("01_price_vs_sales.png")
 
 
-def plot_demand_trend(df: pd.DataFrame) -> None:
-    daily = df.groupby("date")["historical_sales_quantity"].sum().reset_index()
-    plt.figure(figsize=(10, 5))
-    plt.plot(daily["date"], daily["historical_sales_quantity"], color="#2b6cb0")
-    plt.title("Total Demand Trend Over Time")
+# 2. Daily demand
+def plot_daily_demand(df):
+    daily = df.groupby("date", as_index=False).agg(
+        units_sold=("historical_sales_quantity", "sum")
+    )
+
+    plt.figure(figsize=(11, 5))
+
+    sns.lineplot(
+        data=daily,
+        x="date",
+        y="units_sold",
+        marker="o",
+    )
+
+    plt.title("Daily Sales Demand Trend")
     plt.xlabel("Date")
-    plt.ylabel("Total Units Sold (all products)")
-    plt.tight_layout()
-    plt.savefig(FIG_DIR / "02_demand_trend.png", dpi=130)
-    plt.close()
+    plt.ylabel("Units Sold")
+
+    save_plot("02_daily_demand.png")
 
 
-def plot_revenue_trend(df: pd.DataFrame) -> None:
-    daily = df.groupby("date")["revenue"].sum().reset_index()
-    plt.figure(figsize=(10, 5))
-    plt.plot(daily["date"], daily["revenue"], color="#2f855a")
-    plt.title("Total Revenue Trend Over Time")
+# 3. Daily revenue
+def plot_daily_revenue(df):
+    daily = df.groupby("date", as_index=False).agg(
+        total_revenue=("revenue", "sum")
+    )
+
+    plt.figure(figsize=(11, 5))
+
+    sns.lineplot(
+        data=daily,
+        x="date",
+        y="total_revenue",
+    )
+
+    plt.title("Daily Revenue Trend")
     plt.xlabel("Date")
-    plt.ylabel("Revenue ($)")
-    plt.tight_layout()
-    plt.savefig(FIG_DIR / "03_revenue_trend.png", dpi=130)
-    plt.close()
+    plt.ylabel("Revenue")
+
+    save_plot("03_daily_revenue.png")
 
 
-def plot_competitor_comparison(df: pd.DataFrame) -> None:
-    cat_avg = df.groupby("product_category")[["current_price", "competitor_price"]].mean().reset_index()
-    cat_avg = cat_avg.melt(id_vars="product_category", var_name="price_type", value_name="avg_price")
-    plt.figure(figsize=(9, 5))
-    sns.barplot(data=cat_avg, x="product_category", y="avg_price", hue="price_type")
-    plt.title("Average Current Price vs Competitor Price by Category")
-    plt.xlabel("Product Category")
-    plt.ylabel("Average Price ($)")
-    plt.xticks(rotation=20)
-    plt.tight_layout()
-    plt.savefig(FIG_DIR / "04_competitor_price_comparison.png", dpi=130)
-    plt.close()
+# 4. Own price vs competitor price
+def plot_competitor_comparison(df):
+    data = df.dropna(
+        subset=["product_category", "current_price", "competitor_price"]
+    )
 
+    data = data[
+        (data["current_price"] > 0)
+        & (data["competitor_price"] > 0)
+    ]
 
-def plot_price_elasticity_curve(df: pd.DataFrame) -> None:
-    """Bin price into deciles per category and plot avg demand per bin."""
-    plt.figure(figsize=(9, 6))
-    for cat in df["product_category"].unique():
-        sub = df[df["product_category"] == cat].copy()
-        sub["price_bin"] = pd.qcut(sub["current_price"], 10, duplicates="drop")
-        curve = sub.groupby("price_bin", observed=True).agg(
-            avg_price=("current_price", "mean"),
-            avg_demand=("historical_sales_quantity", "mean"),
-        ).reset_index()
-        plt.plot(curve["avg_price"], curve["avg_demand"], marker="o", label=cat)
-    plt.title("Price Elasticity Curve (Avg Demand vs Price Decile, by Category)")
-    plt.xlabel("Average Price ($)")
-    plt.ylabel("Average Demand (units)")
-    plt.legend(fontsize=8)
-    plt.tight_layout()
-    plt.savefig(FIG_DIR / "05_price_elasticity_curve.png", dpi=130)
-    plt.close()
-
-
-def plot_category_dashboard(df: pd.DataFrame) -> None:
-    summary = df.groupby("product_category", observed=True).agg(
-        avg_price=("current_price", "mean"),
-        avg_revenue=("revenue", "sum"),
-        avg_demand=("historical_sales_quantity", "mean"),
-        avg_rating=("product_rating", "mean"),
+    summary = data.groupby("product_category").agg(
+        own_average_price=("current_price", "mean"),
+        competitor_average_price=("competitor_price", "mean"),
     ).reset_index()
 
-    fig, axes = plt.subplots(2, 2, figsize=(12, 9))
-    sns.barplot(data=summary, x="product_category", y="avg_price", ax=axes[0, 0], color="#4299e1")
-    axes[0, 0].set_title("Avg Price by Category")
-    axes[0, 0].tick_params(axis="x", rotation=20)
+    melted = summary.melt(
+        id_vars="product_category",
+        var_name="price_type",
+        value_name="average_price",
+    )
 
-    sns.barplot(data=summary, x="product_category", y="avg_revenue", ax=axes[0, 1], color="#48bb78")
-    axes[0, 1].set_title("Total Revenue by Category")
-    axes[0, 1].tick_params(axis="x", rotation=20)
+    plt.figure(figsize=(10, 6))
 
-    sns.barplot(data=summary, x="product_category", y="avg_demand", ax=axes[1, 0], color="#ed8936")
-    axes[1, 0].set_title("Avg Demand by Category")
-    axes[1, 0].tick_params(axis="x", rotation=20)
+    sns.barplot(
+        data=melted,
+        x="product_category",
+        y="average_price",
+        hue="price_type",
+    )
 
-    sns.barplot(data=summary, x="product_category", y="avg_rating", ax=axes[1, 1], color="#9f7aea")
-    axes[1, 1].set_title("Avg Product Rating by Category")
-    axes[1, 1].tick_params(axis="x", rotation=20)
+    plt.title("Own Price vs Competitor Price by Category")
+    plt.xlabel("Product Category")
+    plt.ylabel("Average Price")
+    plt.xticks(rotation=20)
 
-    plt.suptitle("Product Category-wise Pricing Performance Dashboard", fontsize=14)
-    plt.tight_layout()
-    plt.savefig(FIG_DIR / "06_category_performance_dashboard.png", dpi=130)
-    plt.close()
+    save_plot("04_competitor_comparison.png")
+
+
+# 5. Price-demand relationship by price bins
+# This is NOT a causal elasticity estimate.
+def plot_price_demand_bins(df):
+    data = df.dropna(
+        subset=["current_price", "historical_sales_quantity"]
+    ).copy()
+
+    data = data[data["current_price"] > 0]
+
+    data["price_group"] = pd.qcut(
+        data["current_price"],
+        q=10,
+        duplicates="drop",
+    )
+
+    summary = data.groupby(
+        "price_group",
+        observed=True
+    ).agg(
+        average_price=("current_price", "mean"),
+        average_demand=("historical_sales_quantity", "mean"),
+        records=("product_id", "size"),
+    ).reset_index()
+
+    plt.figure(figsize=(9, 6))
+
+    sns.lineplot(
+        data=summary,
+        x="average_price",
+        y="average_demand",
+        marker="o",
+    )
+
+    plt.title("Average Demand Across Price Groups (Observational)")
+    plt.xlabel("Average Price")
+    plt.ylabel("Average Units Sold")
+
+    save_plot("05_price_demand_groups.png")
+
     return summary
 
 
-def correlation_heatmap(df: pd.DataFrame) -> None:
-    numeric_cols = [
-        "current_price", "competitor_price", "historical_sales_quantity",
-        "discount_percentage", "inventory_level", "product_rating",
-        "promotion_flag", "revenue"
+# 6. Category performance
+def plot_category_performance(df):
+    data = df.dropna(subset=["product_category"])
+
+    summary = data.groupby("product_category").agg(
+        total_revenue=("revenue", "sum"),
+        total_units=("historical_sales_quantity", "sum"),
+        average_price=("current_price", "mean"),
+        average_rating=("product_rating", "mean"),
+        product_count=("product_id", "nunique"),
+    ).reset_index()
+
+    metrics = [
+        ("total_revenue", "Total Revenue by Category"),
+        ("total_units", "Total Units Sold by Category"),
+        ("average_price", "Average Price by Category"),
+        ("average_rating", "Average Rating by Category"),
     ]
-    plt.figure(figsize=(8, 6))
-    sns.heatmap(df[numeric_cols].corr(), annot=True, fmt=".2f", cmap="coolwarm", center=0)
-    plt.title("Correlation Heatmap of Numeric Features")
-    plt.tight_layout()
-    plt.savefig(FIG_DIR / "07_correlation_heatmap.png", dpi=130)
-    plt.close()
+
+    fig, axes = plt.subplots(2, 2, figsize=(13, 9))
+
+    for ax, (column, title) in zip(axes.flatten(), metrics):
+        sns.barplot(
+            data=summary,
+            x="product_category",
+            y=column,
+            ax=ax,
+        )
+
+        ax.set_title(title)
+        ax.tick_params(axis="x", rotation=20)
+
+    fig.suptitle("Category Performance Analysis", fontsize=15)
+    fig.tight_layout()
+
+    fig.savefig(
+        FIG_DIR / "06_category_performance.png",
+        dpi=160,
+        bbox_inches="tight",
+    )
+
+    plt.close(fig)
+
+    return summary
+
+
+# 7. Discount vs sales
+def plot_discount_vs_sales(df):
+    data = df.dropna(
+        subset=["discount_percentage", "historical_sales_quantity"]
+    )
+
+    plt.figure(figsize=(9, 6))
+
+    sns.scatterplot(
+        data=data,
+        x="discount_percentage",
+        y="historical_sales_quantity",
+        hue="promotion_flag",
+        alpha=0.65,
+    )
+
+    plt.title("Discount Percentage vs Historical Sales")
+    plt.xlabel("Discount Percentage")
+    plt.ylabel("Units Sold")
+
+    save_plot("07_discount_vs_sales.png")
+
+
+# 8. Inventory vs demand
+def plot_inventory_vs_demand(df):
+    data = df.dropna(
+        subset=["inventory_level", "historical_sales_quantity"]
+    )
+
+    plt.figure(figsize=(9, 6))
+
+    sns.scatterplot(
+        data=data,
+        x="inventory_level",
+        y="historical_sales_quantity",
+        hue="product_category",
+        alpha=0.65,
+    )
+
+    plt.title("Inventory Level vs Historical Demand")
+    plt.xlabel("Inventory Level")
+    plt.ylabel("Units Sold")
+
+    save_plot("08_inventory_vs_demand.png")
+
+
+# 9. Correlation heatmap
+def plot_correlation(df):
+    columns = [
+        "current_price",
+        "competitor_price",
+        "historical_sales_quantity",
+        "discount_percentage",
+        "inventory_level",
+        "product_rating",
+        "promotion_flag",
+        "revenue",
+    ]
+
+    corr = df[columns].corr()
+
+    plt.figure(figsize=(10, 7))
+
+    sns.heatmap(
+        corr,
+        annot=True,
+        fmt=".2f",
+        cmap="coolwarm",
+        center=0,
+        square=True,
+    )
+
+    plt.title("Correlation Between Numerical Variables")
+
+    save_plot("09_correlation_heatmap.png")
+
+    return corr
+
+
+# 10. Top products by revenue
+def plot_top_products(df):
+    summary = df.groupby("product_id").agg(
+        total_revenue=("revenue", "sum"),
+        total_units=("historical_sales_quantity", "sum"),
+    ).reset_index()
+
+    top = summary.nlargest(10, "total_revenue")
+
+    plt.figure(figsize=(10, 6))
+
+    sns.barplot(
+        data=top,
+        x="total_revenue",
+        y="product_id",
+    )
+
+    plt.title("Top 10 Products by Total Revenue")
+    plt.xlabel("Total Revenue")
+    plt.ylabel("Product ID")
+
+    save_plot("10_top_products.png")
+
+    return top
 
 
 def main():
-    df = load_data()
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+
+    df = prepare_data(load_data())
+
+    print("Generating EDA visualizations...")
 
     plot_price_vs_sales(df)
-    plot_demand_trend(df)
-    plot_revenue_trend(df)
+    plot_daily_demand(df)
+    plot_daily_revenue(df)
     plot_competitor_comparison(df)
-    plot_price_elasticity_curve(df)
-    summary = plot_category_dashboard(df)
-    correlation_heatmap(df)
 
-    corr = df[["current_price", "historical_sales_quantity"]].corr().iloc[0, 1]
-    promo_uplift = (
-        df[df["promotion_flag"] == 1]["historical_sales_quantity"].mean()
-        / df[df["promotion_flag"] == 0]["historical_sales_quantity"].mean()
-        - 1
-    ) * 100
+    price_bins = plot_price_demand_bins(df)
+    category_summary = plot_category_performance(df)
 
-    lines = [
-        "EDA SUMMARY",
-        "===========",
-        f"Rows analyzed: {len(df):,} | Products: {df['product_id'].nunique()} | Categories: {df['product_category'].nunique()}",
-        f"Correlation(current_price, sales_quantity): {corr:.3f} (confirms negative price elasticity)",
-        f"Promotion uplift on avg sales quantity: {promo_uplift:.1f}%",
-        "",
-        "Category performance summary:",
-        summary.round(2).to_string(index=False),
-    ]
-    summary_text = "\n".join(lines)
-    print(summary_text)
-    (ROOT / "reports" / "eda_summary.txt").write_text(summary_text)
-    print(f"\nFigures saved to: {FIG_DIR}")
+    plot_discount_vs_sales(df)
+    plot_inventory_vs_demand(df)
+
+    correlation = plot_correlation(df)
+    top_products = plot_top_products(df)
+
+    price_sales_corr = df[
+        ["current_price", "historical_sales_quantity"]
+    ].corr().iloc[0, 1]
+
+    promo_sales = df.groupby("promotion_flag")[
+        "historical_sales_quantity"
+    ].mean().to_dict()
+
+    report = {
+        "rows_analyzed": int(len(df)),
+        "unique_products": int(df["product_id"].nunique()),
+        "unique_categories": int(df["product_category"].nunique()),
+        "date_start": str(df["date"].min().date()),
+        "date_end": str(df["date"].max().date()),
+        "price_sales_correlation": (
+            float(price_sales_corr)
+            if pd.notna(price_sales_corr)
+            else None
+        ),
+        "promotion_group_average_sales": {
+            str(k): float(v)
+            for k, v in promo_sales.items()
+        },
+        "category_performance": category_summary.to_dict(
+            orient="records"
+        ),
+        "price_group_analysis": price_bins.drop(
+            columns=["price_group"]
+        ).to_dict(orient="records"),
+        "top_10_products": top_products.to_dict(
+            orient="records"
+        ),
+        "correlation_matrix": correlation.to_dict(),
+        "interpretation_limitations": [
+            "Correlation does not establish causation.",
+            "Price groups show observational demand patterns, not causal elasticity.",
+            "Promotion group differences are not adjusted for seasonality or category.",
+            "This analysis does not prove that changing price causes demand to change.",
+        ],
+        "figures_generated": 10,
+    }
+
+    report_path = REPORT_DIR / "eda_summary_v2.json"
+
+    report_path.write_text(
+        json.dumps(report, indent=4, default=str),
+        encoding="utf-8",
+    )
+
+    print("\nEDA COMPLETED SUCCESSFULLY")
+    print("=" * 45)
+    print(f"Rows analyzed: {len(df)}")
+    print(f"Products: {df['product_id'].nunique()}")
+    print(f"Categories: {df['product_category'].nunique()}")
+    print(f"Price-sales correlation: {price_sales_corr:.4f}")
+    print(f"Figures generated: 10")
+    print(f"Figures saved in: {FIG_DIR}")
+    print(f"Report saved in: {report_path}")
 
 
 if __name__ == "__main__":

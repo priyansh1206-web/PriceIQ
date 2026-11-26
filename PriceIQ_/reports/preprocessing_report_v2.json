@@ -1,0 +1,40 @@
+{
+    "input_rows": 5415,
+    "input_columns": 13,
+    "exact_duplicates_removed": 15,
+    "rows_after_exact_deduplication": 5400,
+    "invalid_values_marked_missing": {
+        "current_price": 16,
+        "competitor_price": 0,
+        "product_rating": 94,
+        "discount_percentage": 0,
+        "historical_sales_quantity": 0,
+        "inventory_level": 0
+    },
+    "invalid_dates": 0,
+    "duplicate_product_date_pairs": 0,
+    "revenue_formula_mismatches": 0,
+    "outlier_counts_by_column": {
+        "current_price": 268,
+        "competitor_price": 261,
+        "historical_sales_quantity": 162,
+        "discount_percentage": 876,
+        "inventory_level": 21
+    },
+    "rows_flagged_as_outliers": 1178,
+    "outliers_deleted": 0,
+    "cleaned_dataset_rows": 5400,
+    "cleaned_dataset_columns": 14,
+    "model_feature_rows": 5400,
+    "model_feature_columns": 18,
+    "model_target_rows": 5400,
+    "missing_values_in_cleaned_data": {
+        "product_category": 10,
+        "current_price": 16,
+        "competitor_price": 36,
+        "product_rating": 94
+    },
+    "model_target": "historical_sales_quantity",
+    "scaling": "Not performed here. Scaling must be fitted only on training data inside the model pipeline.",
+    "data_source_note": "This report checks data quality and internal consistency. It does not independently verify dataset provenance."
+}
